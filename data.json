@@ -34,7 +34,16 @@
       "url": "https://github.com/fakenexus"
     }
   ],
-  "posts": [],
+  "posts": [
+    {
+      "id": 1796382887291,
+      "t": 1796382887291,
+      "text": "Welcome to the Void",
+      "img": "",
+      "link": "",
+      "pin": false
+    }
+  ],
   "theme": [
     "#3da9ff",
     "#22e6d0"
