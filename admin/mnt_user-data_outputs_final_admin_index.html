@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin</title>
+<style>
+:root{--ink:#f4f0fb;--mut:#a79fb8;--card:#17121f;--line:#2f2740;--a:#ff5c8a;--b:#7c5cff;--gold:#ffc83d}
+*{box-sizing:border-box}body{margin:0;background:#0c0912;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px}
+.w{max-width:760px;margin:0 auto}h1{font-size:1.6rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}
+label{display:block;color:var(--mut);font-size:.85rem;margin-top:10px}
+input,textarea{width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--line);background:#0c0912;color:var(--ink);font:inherit}
+input[type=color]{width:60px;height:40px;padding:2px}
+button{font:inherit;color:inherit;cursor:pointer;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#231b30}
+.p{border:0;background:linear-gradient(100deg,var(--a),var(--b));color:#fff;font-weight:600}.x{color:#ff8a8a}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.top h1{margin-right:auto}
+.note{background:#2a2110;border:1px solid #5b4710;color:#ffdf8a;padding:10px 14px;border-radius:12px;margin:0 0 14px;font-size:.9rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:130px}
+.post{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.post.pin{border-color:var(--gold)}.post small{color:var(--mut)}.post p{white-space:pre-wrap;margin:6px 0;word-break:break-word}
+#login{max-width:360px;margin:15vh auto}.err{color:#ff8a8a;min-height:1.4em}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+</style></head><body><div class="w" id="app"></div>
+<script id="data" type="application/json">{"name": "Nexus Andre", "tagline": "Welcome to my world.", "details": ["Gamer", "Creator", "Developer"], "video": "default", "audio": "", "adminHash": "057ba03d6c44104863dc7361fe4578965d1887360f90a0895882e58a6248fc86", "links": [{"label": "Discord Profile", "url": "https://discord.com/users/925087446071386112"}, {"label": "Discord Server", "url": "https://discord.gg/v7298zB3CC"}, {"label": "Facebook", "url": "https://www.facebook.com/zznexusop/"}, {"label": "YouTube", "url": "https://www.youtube.com/@nexusNUB"}, {"label": "Instagram", "url": "https://www.instagram.com/zz_nexusop?vrfl=b3Z0amVlY3Npd2hs&utm_source=qr"}, {"label": "GitHub", "url": "https://github.com/fakenexus"}], "posts": []}</script>
+<script>
+const $=s=>document.querySelector(s),K="draft2",PR=[["#ff5c8a","#7c5cff"],["#3da9ff","#22e6d0"],["#2fe38b","#c6f432"],["#ff7a2f","#ff2e4d"],["#ffc83d","#ff8a3d"]];
+let D=JSON.parse($("#data").textContent),ok=false;
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const safe=u=>/^(https?:\/\/|assets\/)/i.test(u)?u:"";
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const save=()=>{try{localStorage[K]=JSON.stringify(D)}catch(e){}};
+async function init(){
+  try{const r=await fetch("../data.json",{cache:"no-store"});if(r.ok)D={...D,...await r.json()}}catch(e){}
+  try{if(localStorage[K])D={...D,...JSON.parse(localStorage[K])}}catch(e){}
+  try{ok=sessionStorage.adm==="1"}catch(e){}
+  view();
+}
+function view(){ok?dash():login()}
+function login(){$("#app").innerHTML='<div class="card" id="login"><h2>Admin login</h2><input id="pw" type="password" placeholder="Password" autofocus><div class="err" id="er"></div><button class="p" id="go">Log in</button></div>';
+  const go=async()=>{if(await sha($("#pw").value)===D.adminHash){ok=true;try{sessionStorage.adm="1"}catch(e){}view()}else $("#er").textContent="Wrong password."};
+  $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+function dash(){
+  const th=D.theme||PR[0];
+  $("#app").innerHTML=`<div class="top"><h1>Admin</h1><button class="p" id="exp">Export data.json</button><button id="out">Log out</button></div>
+  <div class="note">Changes are saved in this browser. To show them on your site: click <b>Export data.json</b> and upload that file to your GitHub repo (replace the old data.json).</div>
+  <div class="card"><h2>Profile</h2><label>Name (first word goes on top, the rest below)</label><input data-f="name" value="${esc(D.name)}">
+   <label>Tagline</label><input data-f="tagline" value="${esc(D.tagline)}"><label>Details (separate with commas)</label><input data-f="details" value="${esc((D.details||[]).join(", "))}">
+   <label>Colours</label><div class="row">${PR.map((p,i)=>`<button data-p="${i}" style="background:linear-gradient(100deg,${p[0]},${p[1]});border:0;color:#fff">${i+1}</button>`).join("")}
+   <input type="color" data-c="0" value="${th[0]}"><input type="color" data-c="1" value="${th[1]}"></div></div>
+  <div class="card"><h2>Video and music</h2><label>Background video: "default" or a path like assets/new.mp4 (upload the file to your repo's assets folder)</label><input data-f="video" value="${esc(D.video)}">
+   <label>Extra music (optional): path like assets/song.mp3. The video's own sound always plays.</label><input data-f="audio" value="${esc(D.audio)}"></div>
+  <div class="card"><h2>Social links</h2>${D.links.map((l,i)=>`<div class="row"><input data-li="${i}" data-lf="label" value="${esc(l.label)}" placeholder="Label"><input data-li="${i}" data-lf="url" value="${esc(l.url)}" placeholder="https://…"><button class="x" data-rl="${i}">Remove</button></div>`).join("")}<p><button id="al">Add link</button></p></div>
+  <div class="card"><h2>Feed</h2><textarea id="pt" rows="3" placeholder="Write a post…"></textarea><input id="pi" placeholder="Image URL (https://…)"><input id="pl" placeholder="Link URL (https://…)"><p><button class="p" id="post">Post</button></p>
+   ${[...D.posts].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t).map(p=>`<div class="post ${p.pin?"pin":""}">${p.pin?"📌 Pinned · ":""}<small>${new Date(p.t).toLocaleString()}</small>${p.text?`<p>${esc(p.text)}</p>`:""}${p.img?`<small>Image: ${esc(p.img)}</small><br>`:""}${p.link?`<small>Link: ${esc(p.link)}</small><br>`:""}<p><button data-pin="${p.id}">${p.pin?"Unpin":"Pin"}</button> <button class="x" data-del="${p.id}">Delete</button></p></div>`).join("")||'<p style="color:var(--mut)">No posts yet.</p>'}</div>
+  <div class="card"><h2>Password</h2><input id="np" type="password" placeholder="New password"><p><button id="cp">Change password</button> <span id="pm" style="color:var(--mut)"></span></p></div>
+  <div class="card"><button class="x" id="rs">Discard my local changes</button></div>`;
+}
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
+  if(d.f){D[d.f]=d.f==="details"?t.value.split(",").map(x=>x.trim()).filter(Boolean):t.value;save()}
+  if(d.li!==undefined){D.links[d.li][d.lf]=t.value;save()}
+  if(d.c!==undefined){D.theme=D.theme||[...PR[0]];D.theme[d.c]=t.value;save()}});
+document.addEventListener("click",async e=>{const t=e.target,d=t.dataset;
+  if(t.id==="go"||!ok)return;
+  if(d.p!==undefined){D.theme=[...PR[d.p]];save();dash()}
+  if(d.rl!==undefined){D.links.splice(d.rl,1);save();dash()}
+  if(t.id==="al"){D.links.push({label:"",url:""});save();dash()}
+  if(t.id==="post"){const text=$("#pt").value.trim(),img=$("#pi").value.trim(),link=$("#pl").value.trim();if(!text&&!img&&!link)return;D.posts.push({id:Date.now(),t:Date.now(),text,img:safe(img),link:safe(link),pin:false});save();dash()}
+  if(d.pin){const p=D.posts.find(x=>x.id==d.pin);p.pin=!p.pin;save();dash()}
+  if(d.del){D.posts=D.posts.filter(x=>x.id!=d.del);save();dash()}
+  if(t.id==="cp"){const v=$("#np").value;if(v.length<6){$("#pm").textContent="Use at least 6 characters.";return}D.adminHash=await sha(v);save();$("#np").value="";$("#pm").textContent="Changed. Export data.json to make it permanent."}
+  if(t.id==="exp"){D.links=D.links.filter(l=>l.label&&safe(l.url));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="data.json";a.click()}
+  if(t.id==="out"){try{delete sessionStorage.adm}catch(x){}ok=false;view()}
+  if(t.id==="rs"&&t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Click again to confirm";return}
+  if(t.id==="rs"){try{delete localStorage[K]}catch(x){}location.reload()}});
+init();
+</script></body></html>
